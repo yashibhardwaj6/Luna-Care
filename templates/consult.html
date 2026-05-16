@@ -1,0 +1,266 @@
+<!-- templates/consult.html -->
+{% extends "base.html" %}
+
+{% block title %}Consult - LunaCare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Find a Healthcare Provider</h1>
+    <p>Connect with specialists for video, audio, or chat consultations</p>
+</div>
+
+<div class="consult-filters">
+    <div class="filter-group">
+        <label>Specialization</label>
+        <select id="specFilter" onchange="filterDoctors()">
+            <option value="">All Specializations</option>
+            {% for spec in specializations %}
+            <option value="{{ spec }}" {% if spec == selected_spec %}selected{% endif %}>{{ spec }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="filter-group">
+        <label>Availability</label>
+        <select id="availFilter" onchange="filterDoctors()">
+            <option value="">All</option>
+            <option value="available">Available Now</option>
+        </select>
+    </div>
+    
+    <div class="consultation-prefs">
+        <label>Consultation Preference:</label>
+        <div class="pref-buttons">
+            <button class="pref-btn active" data-pref="all"><i class="fas fa-globe"></i> All</button>
+            <button class="pref-btn" data-pref="video"><i class="fas fa-video"></i> Video</button>
+            <button class="pref-btn" data-pref="audio"><i class="fas fa-phone"></i> Audio</button>
+            <button class="pref-btn" data-pref="chat"><i class="fas fa-comments"></i> Chat</button>
+        </div>
+    </div>
+</div>
+
+<div class="doctors-grid" id="doctorsGrid">
+    {% for doctor in doctors %}
+    <div class="doctor-card" data-spec="{{ doctor.specialization }}" data-available="{{ doctor.available }}">
+        <div class="doctor-header">
+            <img src="{{ doctor.image }}" alt="{{ doctor.name }}" class="doctor-image" onerror="this.src='[via.placeholder.com](https://via.placeholder.com/80/E8D5E0/666?text=👩⚕️)'">
+            <div class="doctor-status {% if doctor.available %}available{% else %}unavailable{% endif %}">
+                {{ 'Available' if doctor.available else 'Unavailable' }}
+            </div>
+        </div>
+        
+        <div class="doctor-info">
+            <h3>{{ doctor.name }}</h3>
+            <span class="specialization">{{ doctor.specialization }}</span>
+            <div class="doctor-rating">
+                <i class="fas fa-star"></i>
+                <span>{{ doctor.rating }}</span>
+                <span class="experience">• {{ doctor.experience }}</span>
+            </div>
+            <p class="doctor-location">
+                <i class="fas fa-map-marker-alt"></i>
+                <a href="https://www.google.com/maps/search/?api=1&query={{ doctor.lat }},{{ doctor.lng }}" target="_blank"></a>
+                    {{ doctor.location[:40] }}...
+                </a>
+            </p>
+            <p class="consultation-fee">
+                <i class="fas fa-dollar-sign"></i>
+                Consultation: ${{ doctor.consultation_fee }}
+            </p>
+        </div>
+        
+        <div class="doctor-actions">
+            <button class="btn btn-action video" onclick="openBookingModal ('{{ doctor.id }}', 'video', '{{ doctor.name }}')" {% if not doctor.available %}disabled{% endif %}>
+                <i class="fas fa-video"></i>
+            </button>
+            <button class="btn btn-action audio" onclick="openBookingModal('{{ doctor.id }}', 'audio', '{{ doctor.name }}')" {% if not doctor.available %}disabled{% endif %}>
+                <i class="fas fa-phone"></i>
+            </button>
+            <button class="btn btn-action chat" onclick="openBookingModal('{{ doctor.id }}', 'chat', '{{ doctor.name }}')" {% if not doctor.available %}disabled{% endif %}>
+                <i class="fas fa-comments"></i>
+            </button>
+        </div>
+        
+        <button class="btn btn-primary btn-full" onclick="openBookingModal('{{ doctor.id }}', 'video', '{{ doctor.name }}')" {% if not doctor.available %}disabled{% endif %}>
+            Book Appointment
+        </button>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Booking Modal -->
+<div class="modal" id="bookingModal">
+    <div class="modal-content booking-modal">
+        <button class="modal-close" onclick="closeBookingModal()">&times;</button>
+        
+        <h2>Book Appointment</h2>
+        <p class="booking-doctor-name" id="bookingDoctorName">Dr. Name</p>
+        
+        <form id="bookingForm" onsubmit="submitBooking(event)">
+            <input type="hidden" id="doctorId" name="doctor_id">
+            <input type="hidden" id="consultationType" name="consultation_type">
+            
+            <div class="form-group">
+                <label>Consultation Type</label>
+                <div class="consult-type-display" id="consultTypeDisplay">
+                    <i class="fas fa-video"></i>
+                    <span>Video Call</span>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="appointmentDate">Select Date</label>
+                <input type="date" id="appointmentDate" name="date" required min="">
+            </div>
+            
+            <div class="form-group">
+                <label>Select Time</label>
+                <div class="time-slots" id="timeSlots">
+                    <button type="button" class="time-slot" data-time="09:00">9:00 AM</button>
+                    <button type="button" class="time-slot" data-time="10:00">10:00 AM</button>
+                    <button type="button" class="time-slot" data-time="11:00">11:00 AM</button>
+                    <button type="button" class="time-slot" data-time="14:00">2:00 PM</button>
+                    <button type="button" class="time-slot" data-time="15:00">3:00 PM</button>
+                    <button type="button" class="time-slot" data-time="16:00">4:00 PM</button>
+                </div>
+                <input type="hidden" id="selectedTime" name="time" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="reason">Reason for Visit</label>
+                <textarea id="reason" name="reason" rows="3" placeholder="Briefly describe your concern..."></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-full">Confirm Booking</button>
+        </form>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal" id="confirmationModal">
+    <div class="modal-content confirmation-modal">
+        <div class="confirmation-icon">✓</div>
+        <h2>Appointment Booked!</h2>
+        <p id="confirmationMessage">Your appointment has been confirmed.</p>
+        <p class="appointment-id" id="appointmentId">Appointment ID: APT12345</p>
+        <button class="btn btn-primary" onclick="closeConfirmationModal()">Done</button>
+    </div>
+</div>
+
+<script>
+// Set minimum date to today
+document.getElementById('appointmentDate').min = new Date().toISOString().split('T')[0];
+
+// Filter doctors
+function filterDoctors() {
+    const specFilter = document.getElementById('specFilter').value.toLowerCase();
+    const availFilter = document.getElementById('availFilter').value;
+    
+    document.querySelectorAll('.doctor-card').forEach(card => {
+        const spec = card.dataset.spec.toLowerCase();
+        const available = card.dataset.available === 'True';
+        
+        let show = true;
+        
+        if (specFilter && spec !== specFilter) {
+            show = false;
+        }
+        
+        if (availFilter === 'available' && !available) {
+            show = false;
+        }
+        
+        card.style.display = show ? 'flex' : 'none';
+    });
+}
+
+// Consultation preference buttons
+document.querySelectorAll('.pref-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.pref-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        // Filter logic can be added here
+    });
+});
+
+// Time slot selection
+document.querySelectorAll('.time-slot').forEach(slot => {
+    slot.addEventListener('click', function() {
+        document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+        this.classList.add('selected');
+        document.getElementById('selectedTime').value = this.dataset.time;
+    });
+});
+
+// Modal functions
+function openBookingModal(doctorId, type, doctorName) {
+    document.getElementById('doctorId').value = doctorId;
+    document.getElementById('consultationType').value = type;
+    document.getElementById('bookingDoctorName').textContent = doctorName;
+    
+    const typeDisplay = document.getElementById('consultTypeDisplay');
+    const icons = {
+        video: '<i class="fas fa-video"></i><span>Video Call</span>',
+        audio: '<i class="fas fa-phone"></i><span>Audio Call</span>',
+        chat: '<i class="fas fa-comments"></i><span>Chat Consultation</span>'
+    };
+    typeDisplay.innerHTML = icons[type];
+    
+    document.getElementById('bookingModal').classList.add('active');
+}
+
+function closeBookingModal() {
+    document.getElementById('bookingModal').classList.remove('active');
+    document.getElementById('bookingForm').reset();
+    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+}
+
+function submitBooking(event) {
+    event.preventDefault();
+    
+    const formData = {
+        doctor_id: document.getElementById('doctorId').value,
+        doctor_name: document.getElementById('bookingDoctorName').textContent,
+        consultation_type: document.getElementById('consultationType').value,
+        date: document.getElementById('appointmentDate').value,
+        time: document.getElementById('selectedTime').value,
+        reason: document.getElementById('reason').value
+    };
+    
+    if (!formData.time) {
+        alert('Please select a time slot');
+        return;
+    }
+    
+    fetch('/consult/book', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeBookingModal();
+            document.getElementById('confirmationMessage').textContent = data.message;
+            document.getElementById('appointmentId').textContent = 'Appointment ID: ' + data.appointment_id;
+            document.getElementById('confirmationModal').classList.add('active');
+        }
+    });
+}
+
+function closeConfirmationModal() {
+    document.getElementById('confirmationModal').classList.remove('active');
+}
+
+// Close modal on outside click
+document.querySelectorAll('.modal').forEach(modal => {
+    modal.addEventListener('click', function(e) {
+        if (e.target === this) {
+            this.classList.remove('active');
+        }
+    });
+});
+</script>
+{% endblock %}

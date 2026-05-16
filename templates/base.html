@@ -1,0 +1,78 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LunaCare{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap)" rel="stylesheet">
+    <link rel="stylesheet" href="[cdnjs.cloudflare.com](https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css)">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    {% if session.get('user') %}
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">🌙</span>
+                <span class="logo-text">LunaCare</span>
+            </div>
+        </div>
+        
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{{ url_for('explore') }}" class="nav-link {% if request.endpoint == 'explore' or request.endpoint == 'category_detail' %}active{% endif %}">
+                    <i class="fas fa-compass"></i>
+                    <span>Explore</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('tracker') }}" class="nav-link {% if request.endpoint == 'tracker' %}active{% endif %}">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Tracker</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('symptom_checker') }}" class="nav-link {% if request.endpoint == 'symptom_checker' %}active{% endif %}">
+                    <i class="fas fa-stethoscope"></i>
+                    <span>Symptom Checker</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('consult') }}" class="nav-link {% if request.endpoint == 'consult' %}active{% endif %}">
+                    <i class="fas fa-video"></i>
+                    <span>Consult</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('profile') }}" class="nav-link {% if request.endpoint == 'profile' %}active{% endif %}">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('settings') }}" class="nav-link {% if request.endpoint == 'settings' %}active{% endif %}">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </nav>
+    {% endif %}
+    
+    <!-- Main Content -->
+    <main class="{% if session.get('user') %}main-content{% else %}full-page{% endif %}">
+        {% block content %}{% endblock %}
+    </main>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

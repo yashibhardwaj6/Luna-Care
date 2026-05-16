@@ -1,0 +1,53 @@
+<!-- templates/login.html -->
+{% extends "base.html" %}
+
+{% block title %}Login - LunaCare{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="logo-large">
+                <span class="logo-icon">🌙</span>
+                <h1>LunaCare</h1>
+            </div>
+            <p class="tagline">Your personal women's health companion</p>
+        </div>
+        
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+        
+        <div class="auth-buttons">
+            <a href="{{ url_for('google_auth') }}" class="btn btn-google">
+                <img src="[google.com](https://www.google.com/favicon.ico)" alt="Google" class="google-icon">
+                Continue with Google
+            </a>
+            
+            <div class="divider">
+                <span>or</span>
+            </div>
+            
+            <form method="POST" class="auth-form">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-full">Sign In / Sign Up</button>
+            </form>
+        </div>
+        
+        <p class="auth-footer">
+            By continuing, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

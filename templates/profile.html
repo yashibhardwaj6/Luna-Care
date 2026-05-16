@@ -1,0 +1,202 @@
+<!-- templates/profile.html -->
+{% extends "base.html" %}
+
+{% block title %}Profile - LunaCare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Profile</h1>
+    <button class="btn btn-secondary" onclick="toggleEditMode()">
+        <i class="fas fa-edit"></i> Edit Profile
+    </button>
+</div>
+
+<div class="profile-container">
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <span>{{ user.name[0] if user.name else 'U' }}</span>
+            </div>
+            <div class="profile-name">
+                <h2>{{ user.name or 'User' }}</h2>
+                <span>Member since {{ activity.member_since }}</span>
+            </div>
+        </div>
+        
+        <div class="profile-details" id="profileView">
+            <div class="detail-group">
+                <h3>Personal Information</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Email</label>
+                        <span>{{ user.email }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Age</label>
+                        <span>{{ user.age or '-' }} years</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Height</label>
+                        <span>{{ user.height or '-' }} cm</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Weight</label>
+                        <span>{{ user.weight or '-' }} kg</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Lifestyle</label>
+                        <span>{{ user.lifestyle or '-' }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-group">
+                <h3>Health Information</h3>
+                <div class="detail-grid">
+                    <div class="detail-item full">
+                        <label>Health Conditions</label>
+                        <span>{{ user.health_conditions|join(', ') if user.health_conditions else 'None specified' }}</span>
+                    </div>
+                    <div class="detail-item full">
+                        <label>Medications</label>
+                        <span>{{ user.medications or 'None specified' }}</span>
+                    </div>
+                    <div class="detail-item full">
+                        <label>Family History</label>
+                        <span>{{ user.family_history or 'None specified' }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-group">
+                <h3>Health Interests</h3>
+                <div class="interests-tags">
+                    {% if user.interests %}
+                        {% for interest in user.interests %}
+                        <span class="interest-tag">{{ interest }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span>No interests selected</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <form class="profile-edit-form" id="profileEdit" style="display: none;" onsubmit="saveProfile(event)">
+            <div class="form-group">
+                <label for="editName">Name</label>
+                <input type="text" id="editName" value="{{ user.name or '' }}">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="editAge">Age</label>
+                    <input type="number" id="editAge" value="{{ user.age or '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="editHeight">Height (cm)</label>
+                    <input type="number" id="editHeight" value="{{ user.height or '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="editWeight">Weight (kg)</label>
+                    <input type="number" id="editWeight" value="{{ user.weight or '' }}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="editMedications">Medications</label>
+                <textarea id="editMedications">{{ user.medications or '' }}</textarea>
+            </div>
+            <div class="form-buttons">
+                <button type="button" class="btn btn-secondary" onclick="toggleEditMode()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="profile-sidebar">
+        <div class="activity-summary">
+            <h3>Activity Summary</h3>
+            <div class="activity-grid">
+                <div class="activity-item">
+                    <span class="activity-value">{{ activity.tracker_entries }}</span>
+                    <span class="activity-label">Tracker Entries</span>
+                </div>
+                <div class="activity-item">
+                    <span class="activity-value">{{ activity.symptom_checks }}</span>
+                    <span class="activity-label">Symptom Checks</span>
+                </div>
+                <div class="activity-item">
+                    <span class="activity-value">{{ activity.consultations }}</span>
+                    <span class="activity-label">Consultations</span>
+                </div>
+                <div class="activity-item">
+                    <span class="activity-value">{{ activity.videos_watched }}</span>
+                    <span class="activity-label">Videos Watched</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="saved-reports">
+            <h3>Saved Reports</h3>
+            <div class="reports-list">
+                {% for report in reports %}
+                <div class="report-item">
+                    <div class="report-icon">
+                        {% if report.type == 'Lab Report' %}📋{% elif report.type == 'Imaging' %}🔬{% else %}📄{% endif %}
+                    </div>
+                    <div class="report-info">
+                        <span class="report-title">{{ report.title }}</span>
+                        <span class="report-date">{{ report.date }}</span>
+                    </div>
+                    <button class="btn-icon"><i class="fas fa-download"></i></button>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="btn btn-secondary btn-full">
+                <i class="fas fa-upload"></i> Upload Report
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleEditMode() {
+    const view = document.getElementById('profileView');
+    const edit = document.getElementById('profileEdit');
+    
+    if (view.style.display === 'none') {
+        view.style.display = 'block';
+        edit.style.display = 'none';
+    } else {
+        view.style.display = 'none';
+        edit.style.display = 'block';
+    }
+}
+
+function saveProfile(event) {
+    event.preventDefault();
+    
+    const data = {
+        name: document.getElementById('editName').value,
+        age: document.getElementById('editAge').value,
+        height: document.getElementById('editHeight').value,
+        weight: document.getElementById('editWeight').value,
+        medications: document.getElementById('editMedications').value
+    };
+    
+    fetch('/profile/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Profile updated successfully!');
+            location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}

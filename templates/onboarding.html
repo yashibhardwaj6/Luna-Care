@@ -1,0 +1,209 @@
+<!-- templates/onboarding.html -->
+{% extends "base.html" %}
+
+{% block title %}Welcome - LunaCare{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="onboarding-container">
+    <div class="onboarding-card">
+        <div class="onboarding-header">
+            <h1>Welcome to LunaCare</h1>
+            <p>Let's personalize your experience</p>
+        </div>
+        
+        <div class="progress-steps">
+            <div class="step active" data-step="1">1</div>
+            <div class="step-line"></div>
+            <div class="step" data-step="2">2</div>
+            <div class="step-line"></div>
+            <div class="step" data-step="3">3</div>
+        </div>
+        
+        <form method="POST" class="onboarding-form" id="onboardingForm">
+            <!-- Step 1: Basic Info -->
+            <div class="form-step active" data-step="1">
+                <h2>Basic Information</h2>
+                
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter your name" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" name="age" placeholder="Years" min="13" max="100" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="height">Height (cm)</label>
+                        <input type="number" id="height" name="height" placeholder="cm" min="100" max="250">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="weight">Weight (kg)</label>
+                        <input type="number" id="weight" name="weight" placeholder="kg" min="30" max="300">
+                    </div>
+                </div>
+                
+                <button type="button" class="btn btn-primary btn-full next-step">Continue</button>
+            </div>
+            
+            <!-- Step 2: Health Info -->
+            <div class="form-step" data-step="2">
+                <h2>Health Information</h2>
+                
+                <div class="form-group">
+                    <label>Current Health Conditions</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="health_conditions" value="PCOS">
+                            <span>PCOS</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="health_conditions" value="Endometriosis">
+                            <span>Endometriosis</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="health_conditions" value="Thyroid">
+                            <span>Thyroid Disorder</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="health_conditions" value="Diabetes">
+                            <span>Diabetes</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="health_conditions" value="Anaemia">
+                            <span>Anaemia</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="health_conditions" value="None">
+                            <span>None</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="medications">Current Medications</label>
+                    <textarea id="medications" name="medications" placeholder="List any medications you're currently taking" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="family_history">Family Health History</label>
+                    <textarea id="family_history" name="family_history" placeholder="Any relevant family health conditions (e.g., breast cancer, heart disease)" rows="3"></textarea>
+                </div>
+                
+                <div class="form-buttons">
+                    <button type="button" class="btn btn-secondary prev-step">Back</button>
+                    <button type="button" class="btn btn-primary next-step">Continue</button>
+                </div>
+            </div>
+            
+            <!-- Step 3: Lifestyle & Interests -->
+            <div class="form-step" data-step="3">
+                <h2>Lifestyle & Interests</h2>
+                
+                <div class="form-group">
+                    <label for="lifestyle">Lifestyle</label>
+                    <select id="lifestyle" name="lifestyle">
+                        <option value="">Select your activity level</option>
+                        <option value="sedentary">Sedentary (little or no exercise)</option>
+                        <option value="light">Lightly Active (light exercise 1-3 days/week)</option>
+                        <option value="moderate">Moderately Active (moderate exercise 3-5 days/week)</option>
+                        <option value="active">Very Active (hard exercise 6-7 days/week)</option>
+                        <option value="extra">Extra Active (very hard exercise & physical job)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Health Topics of Interest</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="interests" value="periods">
+                            <span>Period Health</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="interests" value="fertility">
+                            <span>Fertility</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="interests" value="pregnancy">
+                            <span>Pregnancy</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="interests" value="menopause">
+                            <span>Menopause</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="interests" value="mental-health">
+                            <span>Mental Health</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="interests" value="nutrition">
+                            <span>Nutrition</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="interests" value="fitness">
+                            <span>Fitness</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="interests" value="skincare">
+                            <span>Skin & Hair</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-buttons">
+                    <button type="button" class="btn btn-secondary prev-step">Back</button>
+                    <button type="submit" class="btn btn-primary">Complete Setup</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('onboardingForm');
+    const steps = document.querySelectorAll('.form-step');
+    const progressSteps = document.querySelectorAll('.progress-steps .step');
+    let currentStep = 1;
+    
+    function showStep(step) {
+        steps.forEach(s => s.classList.remove('active'));
+        progressSteps.forEach(s => s.classList.remove('active', 'completed'));
+        
+        document.querySelector(`.form-step[data-step="${step}"]`).classList.add('active');
+        
+        for (let i = 1; i <= 3; i++) {
+            const progressStep = document.querySelector(`.progress-steps .step[data-step="${i}"]`);
+            if (i < step) {
+                progressStep.classList.add('completed');
+            } else if (i === step) {
+                progressStep.classList.add('active');
+            }
+        }
+    }
+    
+    document.querySelectorAll('.next-step').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (currentStep < 3) {
+                currentStep++;
+                showStep(currentStep);
+            }
+        });
+    });
+    
+    document.querySelectorAll('.prev-step').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,71 @@
+<!-- templates/category.html -->
+{% extends "base.html" %}
+
+{% block title %}{{ category.title }} - LunaCare{% endblock %}
+
+{% block content %}
+<div class="page-header with-back">
+    <a href="{{ url_for('explore') }}" class="back-btn">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+    <div class="header-content">
+        <div class="category-header-icon">{{ category.icon }}</div>
+        <div>
+            <h1>{{ category.title }}</h1>
+            <p>{{ category.description }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="videos-grid">
+    {% for video in category.videos %}
+    <div class="video-card" data-video-url="{{ video.youtube_url }}">
+        <div class="video-thumbnail">
+            <img src="{{ video.thumbnail }}" alt="{{ video.title }}" onerror="this.src='[via.placeholder.com](https://via.placeholder.com/320x180/E8D5E0/666?text=Video)'">
+            <div class="play-overlay">
+                <i class="fas fa-play"></i>
+            </div>
+            <span class="video-duration">{{ video.duration }}</span>
+        </div>
+        <div class="video-info">
+            <h3>{{ video.title }}</h3>
+            <p>Learn about {{ category.title.lower() }} with expert guidance</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Video Modal -->
+<div class="modal" id="videoModal">
+    <div class="modal-content video-modal">
+        <button class="modal-close" onclick="closeVideoModal()">&times;</button>
+        <div class="video-container">
+            <iframe id="videoFrame" src="" frameborder="0" allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.video-card').forEach(card => {
+    card.addEventListener('click', function() {
+        const url = this.dataset.videoUrl;
+        const videoId = url.split('v=')[1];
+        const embedUrl = `[youtube.com](https://www.youtube.com/embed/${videoId}?autoplay=1)`;
+        
+        document.getElementById('videoFrame').src = embedUrl;
+        document.getElementById('videoModal').classList.add('active');
+    });
+});
+
+function closeVideoModal() {
+    document.getElementById('videoFrame').src = '';
+    document.getElementById('videoModal').classList.remove('active');
+}
+
+document.getElementById('videoModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeVideoModal();
+    }
+});
+</script>
+{% endblock %}

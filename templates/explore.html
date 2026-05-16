@@ -1,0 +1,45 @@
+<!-- templates/explore.html -->
+{% extends "base.html" %}
+
+{% block title %}Explore - LunaCare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Explore Health Topics</h1>
+    <p>Discover educational content curated for your health journey</p>
+</div>
+
+<div class="search-bar">
+    <i class="fas fa-search"></i>
+    <input type="text" placeholder="Search topics..." id="searchTopics">
+</div>
+
+<div class="categories-grid" id="categoriesGrid">
+    {% for cat_id, cat_data in categories.items() %}
+    <a href="{{ url_for('category_detail', category=cat_id) }}" class="category-card" data-category="{{ cat_data.title.lower() }}">
+        <div class="category-icon">{{ cat_data.icon }}</div>
+        <h3>{{ cat_data.title }}</h3>
+        <p>{{ cat_data.description[:80] }}...</p>
+        <span class="video-count">{{ cat_data.videos|length }} videos</span>
+    </a>
+    {% endfor %}
+</div>
+
+<script>
+document.getElementById('searchTopics').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const cards = document.querySelectorAll('.category-card');
+    
+    cards.forEach(card => {
+        const category = card.dataset.category;
+        const text = card.textContent.toLowerCase();
+        
+        if (text.includes(searchTerm)) {
+            card.style.display = 'flex';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}
